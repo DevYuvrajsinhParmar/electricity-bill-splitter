@@ -24,10 +24,7 @@ type UsageHistoryChartProps = {
 
 export function UsageHistoryChart({ data }: UsageHistoryChartProps) {
   return (
-    <ChartContainer
-      config={chartConfig}
-      className="mt-5 aspect-auto h-64 w-full"
-    >
+    <ChartContainer config={chartConfig} className="mt-5 h-64 w-full">
       <BarChart accessibilityLayer data={data} margin={{ left: 0, right: 8 }}>
         <CartesianGrid vertical={false} />
         <XAxis

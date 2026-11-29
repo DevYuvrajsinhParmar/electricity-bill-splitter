@@ -3,8 +3,11 @@ import { Button } from "@/components/ui/button";
 
 export default function AdminSignInPage() {
   return (
-    <main className="flex flex-1 items-center justify-center px-6 py-16">
-      <section className="border-primary w-full max-w-sm border-l-4 pl-6">
+    <main
+      id="main-content"
+      className="flex flex-1 items-center justify-center px-6 py-16"
+    >
+      <section className="bg-card w-full max-w-sm rounded-xl border p-6 sm:p-8">
         <h1 className="text-2xl font-semibold tracking-tight">
           Administrator access
         </h1>
@@ -15,7 +18,7 @@ export default function AdminSignInPage() {
           className="mt-8"
           action={async () => {
             "use server";
-            await signIn("github", { redirectTo: "/admin/bills/new" });
+            await signIn("github", { redirectTo: "/admin/bills" });
           }}
         >
           <Button type="submit" size="lg" className="w-full">

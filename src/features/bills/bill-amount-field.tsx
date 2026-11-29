@@ -18,7 +18,8 @@ export function BillAmountField() {
         id="bill-amount"
         type="text"
         inputMode="decimal"
-        placeholder="4342.25"
+        autoComplete="off"
+        placeholder="e.g. 4342.25…"
         aria-invalid={Boolean(error)}
         required
       />

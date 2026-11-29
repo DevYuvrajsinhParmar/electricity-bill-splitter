@@ -26,3 +26,14 @@ export function formatPaiseAsRupees(amountInPaise: number): string {
     maximumFractionDigits: 2,
   }).format(amountInPaise / 100);
 }
+
+export function formatPaiseForInput(amountInPaise: number): string {
+  if (!Number.isSafeInteger(amountInPaise) || amountInPaise < 0) {
+    throw new TypeError("The amount must be a non-negative safe integer.");
+  }
+
+  const rupees = Math.floor(amountInPaise / 100);
+  const paise = amountInPaise % 100;
+
+  return `${rupees}.${String(paise).padStart(2, "0")}`;
+}

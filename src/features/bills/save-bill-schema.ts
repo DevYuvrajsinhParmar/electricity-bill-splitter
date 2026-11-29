@@ -70,6 +70,4 @@ export type SaveBillFormValues = z.input<typeof saveBillSchema>;
 export type SaveBillValues = z.output<typeof saveBillSchema>;
 
 export type SaveBillState =
-  | { status: "idle"; message: "" }
-  | { status: "error"; message: string }
-  | { status: "success"; message: string; billId: number };
+  { status: "idle"; message: "" } | { status: "error"; message: string };

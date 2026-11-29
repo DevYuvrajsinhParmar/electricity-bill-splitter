@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { io } from "next/cache";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -33,14 +34,25 @@ const SHORT_PERIOD_NAMES: Record<number, string> = {
 
 export default function HomePage() {
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-      <header className="border-primary border-l-4 pl-5">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Family electricity
-        </h1>
-        <p className="text-muted-foreground mt-2 max-w-xl leading-7">
-          Two-month bill totals and the amount shared by each floor.
-        </p>
+    <main
+      id="main-content"
+      className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14"
+    >
+      <header className="flex flex-col items-start justify-between gap-5 sm:flex-row">
+        <div className="border-primary border-l-4 pl-5">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Family electricity
+          </h1>
+          <p className="text-muted-foreground mt-2 max-w-xl leading-7">
+            Two-month bill totals and the amount shared by each floor.
+          </p>
+        </div>
+        <Link
+          href="/admin/bills"
+          className={buttonVariants({ variant: "outline" })}
+        >
+          Admin
+        </Link>
       </header>
 
       <Suspense
@@ -79,7 +91,7 @@ async function BillHistory() {
 
   return (
     <>
-      <section className="mt-10 grid gap-6 border-y py-6 sm:grid-cols-3">
+      <section className="bg-card mt-10 grid gap-6 rounded-xl border p-5 sm:grid-cols-3 sm:p-6">
         <div>
           <p className="text-muted-foreground text-sm">Latest period</p>
           <p className="mt-1 text-xl font-semibold">{latestPeriod}</p>
@@ -113,7 +125,7 @@ async function BillHistory() {
           floors.
         </p>
 
-        <div className="mt-5 rounded-lg border">
+        <div className="bg-card mt-5 overflow-hidden rounded-xl border">
           <Table aria-label="Electricity bill history">
             <TableHeader>
               <TableRow>
@@ -140,7 +152,7 @@ async function BillHistory() {
                   <TableCell className="text-right">
                     <Link
                       href={`/bills/${bill.id}`}
-                      className="text-primary font-medium underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+                      className="text-primary focus-visible:ring-ring rounded-sm font-medium underline-offset-4 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:outline-none"
                     >
                       View
                       <span className="sr-only">

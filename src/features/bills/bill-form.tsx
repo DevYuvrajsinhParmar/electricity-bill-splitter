@@ -23,6 +23,7 @@ import { BillAmountField } from "./bill-amount-field";
 import { BillingPeriodField } from "./billing-period-field";
 import { FloorReadingFields } from "./floor-reading-fields";
 import { saveBill } from "./save-bill";
+import { updateBill } from "./update-bill";
 import {
   saveBillSchema,
   type SaveBillFormValues,
@@ -46,10 +47,16 @@ export function BillForm({
   month,
   year,
   previousReadings,
+  currentReadings,
+  initialAmountInRupees = "",
+  billId,
 }: {
   month: number;
   year: number;
   previousReadings?: Partial<Record<FloorNumber, number>>;
+  currentReadings?: Partial<Record<FloorNumber, number>>;
+  initialAmountInRupees?: string;
+  billId?: number;
 }) {
   const router = useRouter();
   const form = useForm<SaveBillFormValues, unknown, SaveBillValues>({
@@ -57,17 +64,19 @@ export function BillForm({
     defaultValues: {
       periodStartMonth: String(month) as SaveBillFormValues["periodStartMonth"],
       billingYear: String(year),
-      amountInRupees: "",
+      amountInRupees: initialAmountInRupees,
       "floor-1-previous": String(previousReadings?.[1] ?? ""),
-      "floor-1-current": "",
+      "floor-1-current": String(currentReadings?.[1] ?? ""),
       "floor-2-previous": String(previousReadings?.[2] ?? ""),
-      "floor-2-current": "",
+      "floor-2-current": String(currentReadings?.[2] ?? ""),
       "floor-3-previous": String(previousReadings?.[3] ?? ""),
-      "floor-3-current": "",
+      "floor-3-current": String(currentReadings?.[3] ?? ""),
     },
   });
+  const billAction =
+    billId === undefined ? saveBill : updateBill.bind(null, billId);
   const [saveState, saveAction, isSaving] = useActionState(
-    saveBill,
+    billAction,
     initialSaveState,
   );
   const [isRefreshingReadings, startRefreshingReadings] = useTransition();
@@ -139,6 +148,8 @@ export function BillForm({
   return (
     <FormProvider {...form}>
       <form
+        className="bg-card rounded-xl border p-5 sm:p-6"
+        autoComplete="off"
         onChange={() => {
           setPreview(null);
           setPreviewError("");
@@ -149,16 +160,20 @@ export function BillForm({
           <BillingPeriodField
             year={year}
             onPeriodChange={(selectedMonth) =>
-              refreshPreviousReadings(
-                selectedMonth,
-                Number(form.getValues("billingYear")),
-              )
+              billId === undefined
+                ? refreshPreviousReadings(
+                    selectedMonth,
+                    Number(form.getValues("billingYear")),
+                  )
+                : undefined
             }
             onYearChange={(selectedYear) =>
-              refreshPreviousReadings(
-                Number(form.getValues("periodStartMonth")),
-                selectedYear,
-              )
+              billId === undefined
+                ? refreshPreviousReadings(
+                    Number(form.getValues("periodStartMonth")),
+                    selectedYear,
+                  )
+                : undefined
             }
           />
           <BillAmountField />
@@ -166,7 +181,9 @@ export function BillForm({
             <FloorReadingFields key={floorNumber} floorNumber={floorNumber} />
           ))}
           {isRefreshingReadings && (
-            <p aria-live="polite">Loading previous readings...</p>
+            <p className="text-muted-foreground text-sm" aria-live="polite">
+              Loading previous readings…
+            </p>
           )}
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button
@@ -178,33 +195,44 @@ export function BillForm({
               Preview split
             </Button>
             <Button type="submit" disabled={isSaving || isRefreshingReadings}>
-              {isSaving ? "Saving bill..." : "Save bill"}
+              {isSaving
+                ? billId === undefined
+                  ? "Saving bill…"
+                  : "Saving changes…"
+                : billId === undefined
+                  ? "Save bill"
+                  : "Save changes"}
             </Button>
           </div>
           {previewError && <FieldError>{previewError}</FieldError>}
           {saveState.status === "error" && (
             <FieldError>{saveState.message}</FieldError>
           )}
-          {saveState.status === "success" && (
-            <p className="text-sm" role="status">
-              {saveState.message} Bill ID: {saveState.billId}.
-            </p>
-          )}
           <div aria-live="polite">
             {preview && (
-              <section>
-                <h2 className="font-semibold">
+              <section className="bg-muted/50 rounded-lg border p-4 sm:p-5">
+                <h2 className="text-lg font-semibold">
                   Bill split · {preview.periodLabel}
                 </h2>
-                <p>
+                <p className="text-muted-foreground mt-1 text-sm">
                   Total: {formatPaiseAsRupees(preview.totalAmountPaise)} across{" "}
-                  {preview.totalUnits} units
+                  {preview.totalUnits.toLocaleString("en-IN")} units
                 </p>
-                <ul>
+                <ul className="mt-4 grid gap-2 sm:grid-cols-3">
                   {preview.allocations.map((floor) => (
-                    <li key={floor.floorNumber}>
-                      Floor {floor.floorNumber}: {floor.unitsConsumed} units ·{" "}
-                      {formatPaiseAsRupees(floor.allocatedAmountPaise)}
+                    <li
+                      key={floor.floorNumber}
+                      className="bg-background rounded-md border p-3"
+                    >
+                      <span className="block font-medium">
+                        Floor {floor.floorNumber}
+                      </span>
+                      <span className="text-muted-foreground mt-1 block text-sm tabular-nums">
+                        {floor.unitsConsumed.toLocaleString("en-IN")} units
+                      </span>
+                      <span className="mt-2 block font-semibold tabular-nums">
+                        {formatPaiseAsRupees(floor.allocatedAmountPaise)}
+                      </span>
                     </li>
                   ))}
                 </ul>

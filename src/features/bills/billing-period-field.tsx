@@ -82,6 +82,7 @@ export function BillingPeriodField({
           {...yearRegistration}
           id="billing-year"
           type="number"
+          autoComplete="off"
           min={1}
           max={9999}
           aria-invalid={Boolean(errors.billingYear)}

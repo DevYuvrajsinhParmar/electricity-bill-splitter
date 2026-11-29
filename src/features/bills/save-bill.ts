@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { bills, floorReadings } from "@/db/schema";
 import { BillingCalculationError, calculateBillSplit } from "@/lib/billing";
@@ -52,7 +53,7 @@ export async function saveBill(
   }
 
   try {
-    const billId = await db.transaction(async (transaction) => {
+    await db.transaction(async (transaction) => {
       const [insertedBill] = await transaction
         .insert(bills)
         .values({
@@ -76,15 +77,7 @@ export async function saveBill(
           allocatedAmountPaise: reading.allocatedAmountPaise,
         })),
       );
-
-      return insertedBill.id;
     });
-
-    return {
-      status: "success",
-      message: "Bill saved successfully.",
-      billId,
-    };
   } catch (error) {
     if (hasDatabaseCode(error, "23505")) {
       return {
@@ -99,4 +92,6 @@ export async function saveBill(
       message: "The bill could not be saved. Try again.",
     };
   }
+
+  redirect("/admin/bills");
 }

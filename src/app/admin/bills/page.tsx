@@ -13,6 +13,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getBillHistory } from "@/db/queries/get-bill-history";
+import { AdminSignOutButton } from "@/features/auth/admin-sign-out-button";
+import { DeleteBillDialog } from "@/features/bills/delete-bill-dialog";
 import { formatPaiseAsRupees } from "@/lib/billing/money";
 
 const PERIOD_NAMES: Record<number, string> = {
@@ -26,7 +28,10 @@ const PERIOD_NAMES: Record<number, string> = {
 
 export default function AdminBillsPage() {
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+    <main
+      id="main-content"
+      className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14"
+    >
       <Suspense
         fallback={<p className="text-muted-foreground">Loading bills…</p>}
       >
@@ -57,12 +62,21 @@ async function AdminBillList() {
             Review saved periods or add the next electricity bill.
           </p>
         </div>
-        <Link
-          href="/admin/bills/new"
-          className={buttonVariants({ size: "lg" })}
-        >
-          Add bill
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/"
+            className={buttonVariants({ variant: "outline", size: "lg" })}
+          >
+            Public dashboard
+          </Link>
+          <AdminSignOutButton />
+          <Link
+            href="/admin/bills/new"
+            className={buttonVariants({ size: "lg" })}
+          >
+            Add bill
+          </Link>
+        </div>
       </header>
 
       {bills.length === 0 ? (
@@ -75,7 +89,7 @@ async function AdminBillList() {
       ) : (
         <section className="mt-10">
           <h2 className="text-xl font-semibold">Saved bills</h2>
-          <div className="mt-5 rounded-lg border">
+          <div className="bg-card mt-5 overflow-hidden rounded-xl border">
             <Table aria-label="Saved electricity bills">
               <TableHeader>
                 <TableRow>
@@ -100,18 +114,33 @@ async function AdminBillList() {
                       {formatPaiseAsRupees(bill.totalAmountPaise)}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Link
-                        href={`/bills/${bill.id}`}
-                        className={buttonVariants({
-                          variant: "outline",
-                          size: "sm",
-                        })}
-                      >
-                        View
-                        <span className="sr-only">
-                          {` ${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear} bill`}
-                        </span>
-                      </Link>
+                      <div className="flex justify-end gap-2">
+                        <DeleteBillDialog
+                          billId={bill.id}
+                          periodLabel={`${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear}`}
+                        />
+                        <Link
+                          href={`/admin/bills/${bill.id}/edit`}
+                          className={buttonVariants({ size: "sm" })}
+                        >
+                          Edit
+                          <span className="sr-only">
+                            {` ${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear} bill`}
+                          </span>
+                        </Link>
+                        <Link
+                          href={`/bills/${bill.id}`}
+                          className={buttonVariants({
+                            variant: "outline",
+                            size: "sm",
+                          })}
+                        >
+                          View
+                          <span className="sr-only">
+                            {` ${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear} bill`}
+                          </span>
+                        </Link>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}

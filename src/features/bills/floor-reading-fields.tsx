@@ -38,6 +38,7 @@ export function FloorReadingFields({
             id={previousId}
             type="number"
             inputMode="numeric"
+            autoComplete="off"
             min={0}
             step={1}
             aria-invalid={Boolean(previousError)}
@@ -52,6 +53,7 @@ export function FloorReadingFields({
             id={currentId}
             type="number"
             inputMode="numeric"
+            autoComplete="off"
             min={0}
             step={1}
             aria-invalid={Boolean(currentError)}
