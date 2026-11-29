@@ -1,18 +1,28 @@
-import { Field, FieldLabel } from "@/components/ui/field";
+import { useFormContext } from "react-hook-form";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import type { SaveBillFormValues } from "./save-bill-schema";
 
 export function BillAmountField() {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext<SaveBillFormValues>();
+  const error = errors.amountInRupees;
+
   return (
-    <Field>
+    <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor="bill-amount">Total bill amount (₹)</FieldLabel>
       <Input
+        {...register("amountInRupees")}
         id="bill-amount"
-        name="amountInRupees"
         type="text"
         inputMode="decimal"
         placeholder="4342.25"
+        aria-invalid={Boolean(error)}
         required
       />
+      {error && <FieldError errors={[error]} />}
     </Field>
   );
 }

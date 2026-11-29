@@ -1,0 +1,234 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "00f06f16-6b4c-4cd3-b8de-59fdbe3b07b5",
+  "prevIds": [
+    "44a0ff20-4b15-4802-9964-c7f028a74444"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "floor_readings"
+      ],
+      "writes": [
+        "s|tbl|public.floor_readings",
+        "n|tbl|public.floor_readings",
+        "e|tbl|public.floor_readings",
+        "n|rel|public.floor_readings",
+        "n|type|public.floor_readings",
+        "n|rel|public.floor_readings_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "floor_readings"
+      ],
+      "writes": [
+        "s|fk|public.floor_readings.floor_readings_bill_id_bills_id_fkey",
+        "n|fk|public.floor_readings.floor_readings_bill_id_bills_id_fkey",
+        "e|fk|public.floor_readings.floor_readings_bill_id_bills_id_fkey",
+        "n|con|public.floor_readings.floor_readings_bill_id_bills_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.floor_readings",
+        "n|sch|public",
+        "n|tbl|public.bills",
+        "n|sch|public",
+        "n|col|public.floor_readings.bill_id",
+        "n|col|public.bills.id",
+        "e|uniqueness|public.bills.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "floor_readings",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "bill_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "floor_number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "previous_reading",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "current_reading",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "units_consumed",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "allocated_amount_paise",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "floor_readings_bill_id_bills_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "bill_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "bills",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "floor_readings_pkey",
+        "columns": [
+          "bill_id",
+          "floor_number"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "floor_number_valid",
+        "value": "\"floor_number\" between 1 and 3",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "floor_readings_valid",
+        "value": "\"previous_reading\" >= 0 and \"current_reading\" between \"previous_reading\" and 9007199254740991",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "floor_units_match",
+        "value": "\"units_consumed\" = \"current_reading\" - \"previous_reading\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "floor_readings",
+        "name": "floor_allocation_valid",
+        "value": "\"allocated_amount_paise\" between 0 and 9007199254740991",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

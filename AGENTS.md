@@ -27,15 +27,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - `/` is the public, read-only family dashboard.
 - `/bills/[id]` is a public, read-only bill breakdown.
-- `/admin/*` is private and requires the single administrator session.
+- `/admin/*` is private and requires the single administrator session. `/admin/bills/new` currently enforces this with a page-level `auth()` check inside its request-time Suspense boundary; `/admin/sign-in` remains public by design.
+- `/admin/bills` is the protected administrator index. It lists saved bills and links to the Add Bill page and each public breakdown; edit and delete controls are not implemented yet.
 - Authorization must be checked inside every write operation; hiding admin UI is not authorization.
 
 ## Technical direction
 
+- Project Drizzle agent tooling: use `.agents/skills/drizzle/SKILL.md` and the project-scoped Drizzle Kit MCP entry in `.codex/config.toml`. The MCP working directory is absolute; update it if the checkout moves.
+- Global CSS hides native number-input arrows; use numeric inputs for whole-number fields to retain keyboard and validation behavior.
 - Before choosing a UI component, check the current official docs at https://ui.shadcn.com/ for the Base UI variant configured in this project. Prefer suitable shadcn/ui components, check what is already in `src/components/ui`, and tell the user which missing components the current step needs and why.
 - Next.js App Router, React, strict TypeScript, Tailwind CSS, and shadcn/ui.
+- Auth.js uses GitHub OAuth with stateless JWT sessions and no auth database tables. `src/auth.ts` authorizes only the GitHub account whose immutable numeric ID matches the server-only `ADMIN_GITHUB_ID`, and declares `/admin/sign-in` as the custom sign-in page. `src/app/api/auth/[...nextauth]/route.ts` exposes the Auth.js GET and POST handlers. The sign-in page starts GitHub OAuth and redirects successful login to `/admin/bills/new`. Environment variables are configured locally. The Add Bill page verifies `auth()` before reading Neon and redirects missing sessions to sign-in. Every future write operation must still repeat authorization internally.
 - Use Server Components by default. Add narrow Client Component boundaries only for browser APIs or interactivity.
-- Use native `fetch`, Server Actions for mutations, Zod for validation, React Hook Form for interactive forms, Drizzle ORM, and PostgreSQL (planned hosting: Neon).
+- Use native `fetch`, Server Actions for mutations, Zod for validation, React Hook Form for interactive forms, Drizzle ORM, and PostgreSQL (planned hosting: Neon). Zod 4 is installed; `save-bill-schema.ts` converts raw form strings to trusted paise/readings before persistence.
 - Use Recharts for historical charts only after database-backed dashboard queries exist.
 - Use `next-themes` with system preference and the existing class-based dark theme.
 - Prefer pure domain functions under `src/lib/billing` and keep them independent of React, Next.js, and the database.
@@ -43,7 +47,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Domain conventions
 
-- `totalAmountPaise` and `allocatedAmountPaise` are positive safe integers.
+- `totalAmountPaise` is a positive safe integer. A floor's `allocatedAmountPaise` is a non-negative safe integer and can be zero.
 - Meter readings and consumed units are non-negative safe integers.
 - A current reading cannot be lower than its previous reading.
 - A calculation requires exactly one reading for floors 1, 2, and 3, and total consumption must be greater than zero.
@@ -56,7 +60,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `bills`: billing period, total amount in paise, optional notes, and timestamps.
 - `floor_readings`: bill reference, floor number, previous/current readings, consumed units, and allocated amount in paise.
 - Save a bill and all three readings in one database transaction.
-- The latest current reading for each floor becomes the suggested previous reading for the next bill.
+- Use the closing readings from the immediately preceding two-month period as opening suggestions. A missing period leaves readings available for manual entry.
 
 ## Verification expectations
 
@@ -67,13 +71,25 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Current implementation status
 
+- The preview heading includes the billing period and year captured on submit, including backdated selections.
+
+- `BillForm` receives the selected month and year as props and mounts `BillingPeriodField` above the amount. It accepts an optional floor-to-reading map and passes each suggested previous reading to the matching `FloorReadingFields`. Changing the period, or leaving a changed valid year field, replaces the route's `period` and `year` search parameters inside a transition. The Server Component validates those untrusted URL values, calls `await io()` inside its existing `Suspense` boundary before reading the current time, queries the immediately preceding period, and streams updated suggestions back into keyed floor fields. On a URL without valid selections, it defaults to the current Asia/Kolkata period. Period defaults and suggested readings remain editable.
+
 - The Add Bill preview starts with `previewBill` in `src/features/bills/preview-bill.ts`. It accepts rupee text and numeric readings.
-- `/admin/bills/new` renders `BillForm` for local use. It previews the split in memory and clears stale feedback on edit. Next learning step: verify the sample bill in the browser. Admin authentication is pending and must protect the route before public deployment.
+- `/admin/bills/new` renders the database-backed form. A local Edge browser check verified the ₹4,342.25 sample shares, equal-use rounding of ₹1, decreasing readings, and zero total usage. The page is protected by the administrator session.
 
 - Project foundation, Tailwind/shadcn styling, Prettier Tailwind sorting, and system-only `next-themes` configuration exist.
+- `next-auth` 5.0.0-beta.32 is installed. `src/auth.ts` exports `auth`, `handlers`, `signIn`, and `signOut`, configures GitHub as the only provider, uses JWT sessions, and denies sign-in unless the provider profile ID matches `ADMIN_GITHUB_ID`. The catch-all `/api/auth/[...nextauth]` Route Handler delegates GET and POST requests to Auth.js. `/admin/sign-in` uses an existing shadcn Button in a Server Component form to start GitHub login. The user verified the GitHub login flow. `/admin/bills/new` now performs a page-level session check behind Suspense before querying previous readings.
 - `src/lib/billing` contains the dependency-free calculation and money boundary utilities.
+- The Add Bill form uses React Hook Form with the shared Zod schema. Native inputs register through form context; the Base UI period Select uses `Controller` as recommended by current shadcn docs. Preview validates client-side and recalculates in memory. Save validates client-side, disables both actions while pending, then invokes `saveBill` through `useActionState`. The Server Action rechecks the administrator session, validates again, recalculates allocations, and inserts one bill plus all three floor rows in a single Drizzle transaction. Duplicate billing periods return a specific error. The user verified a successful save through the full authenticated browser flow.
+- `/bills/[id]` is a public, read-only bill statement. Its request-time Server Component loads the bill behind Suspense and returns a 404 for invalid or missing IDs. `getBillById` selects only the shareable billing period, total, and three floor reading/allocation fields; notes and private utility identifiers are not selected. The page uses the shadcn Table component and exposes no write controls.
+- `/` is now the public, read-only family dashboard. `getBillHistory` groups the three floor rows for every bill, calculates total submeter units in PostgreSQL, and orders periods newest first. The page highlights the latest bill, lists all periods in a responsive shadcn Table, links each row to `/bills/[id]`, and provides a useful empty state. It performs its Neon read at request time behind Suspense and has no admin controls.
+- The dashboard includes a client-only Recharts bar chart through the shadcn Chart component. The Server Component converts the existing bill summaries into oldest-to-newest period/unit points and passes only that small serializable array to `UsageHistoryChart`. The chart shows total submeter consumption per two-month period and leaves exact rupee totals in the history table.
+- `UsageHistoryChart` gives its responsive Recharts container an explicit `h-64`; do not replace this with only `min-height`, because percentage-height measurement may collapse and hide the bars. Individual bars are capped at 72px so a one-period history remains readable.
+- `/admin/bills` reuses the public-safe `getBillHistory` summary query after checking `auth()` inside its request-time Suspense boundary. Link-shaped controls use `buttonVariants` on semantic Next.js links, following the Base UI shadcn guidance.
 - The production build passes after the billing foundation was added.
-- The next milestone is the in-memory Add Bill form and result preview. Do not add database persistence before the calculation flow is verified against known examples.
+- The user confirmed both tables in Neon. Server-side code can import `db` from `@/db`; it uses the Neon serverless driver for transactions and reads `DATABASE_URL` from the server environment. Set `updatedAt` on future bill edits. `getPreviousReadings(year, startMonth)` returns the preceding period's closing readings in floor order. The protected Add Bill page queries and displays suggestions both initially and after the period or year changes. Missing preceding-period rows leave the inputs empty. This uses URL-driven Server Component reads instead of an unauthenticated read action. Next lesson: verify `/admin/bills`, add navigation back to it after saving, then implement editing before deletion.
+- Keep `DATABASE_URL` server-side. Drizzle Kit uses the process environment first and falls back to `.env.local` for development. At deployment, configure the unprefixed variable in Vercel project settings.
 
 ## Maintenance rule
 

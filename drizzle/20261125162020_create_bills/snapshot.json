@@ -1,0 +1,182 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "44a0ff20-4b15-4802-9964-c7f028a74444",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "bills"
+      ],
+      "writes": [
+        "s|tbl|public.bills",
+        "n|tbl|public.bills",
+        "e|tbl|public.bills",
+        "n|rel|public.bills",
+        "n|type|public.bills",
+        "n|rel|public.bills_pkey",
+        "n|rel|public.bills_period_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "bills",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "bills_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "2147483647",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "billing_year",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "period_start_month",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "total_amount_paise",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "notes",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "bills_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "bills_period_unique",
+      "nameExplicit": true,
+      "columns": [
+        "billing_year",
+        "period_start_month"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "bills_valid_year",
+      "value": "\"billing_year\" between 1 and 9999",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "bills_valid_start_month",
+      "value": "\"period_start_month\" in (1, 3, 5, 7, 9, 11)",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "bills",
+      "name": "bills_valid_amount",
+      "value": "\"total_amount_paise\" between 1 and 9007199254740991",
+      "entityType": "checks"
+    }
+  ]
+}

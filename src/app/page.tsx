@@ -1,69 +1,159 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import Link from "next/link";
+import { io } from "next/cache";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { getBillHistory } from "@/db/queries/get-bill-history";
+import { UsageHistoryChart } from "@/features/dashboard/usage-history-chart";
+import { formatPaiseAsRupees } from "@/lib/billing/money";
 
-export default function Home() {
+const PERIOD_NAMES: Record<number, string> = {
+  1: "January–February",
+  3: "March–April",
+  5: "May–June",
+  7: "July–August",
+  9: "September–October",
+  11: "November–December",
+};
+
+const SHORT_PERIOD_NAMES: Record<number, string> = {
+  1: "Jan–Feb",
+  3: "Mar–Apr",
+  5: "May–Jun",
+  7: "Jul–Aug",
+  9: "Sep–Oct",
+  11: "Nov–Dec",
+};
+
+export default function HomePage() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex w-full max-w-3xl flex-1 flex-col items-center justify-between bg-white px-16 py-32 sm:items-start dark:bg-black">
-        <Image
-          className="h-5 w-25 dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl leading-10 font-semibold tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/6 px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/8">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+      <header className="border-primary border-l-4 pl-5">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          Family electricity
+        </h1>
+        <p className="text-muted-foreground mt-2 max-w-xl leading-7">
+          Two-month bill totals and the amount shared by each floor.
+        </p>
+      </header>
+
+      <Suspense
+        fallback={
+          <p className="text-muted-foreground mt-10">Loading bill history…</p>
+        }
+      >
+        <BillHistory />
+      </Suspense>
+    </main>
+  );
+}
+
+async function BillHistory() {
+  await io();
+  const bills = await getBillHistory();
+  const latestBill = bills[0];
+
+  if (!latestBill) {
+    return (
+      <section className="mt-10 border-y py-10">
+        <h2 className="text-xl font-semibold">No bills available yet</h2>
+        <p className="text-muted-foreground mt-2">
+          The first bill will appear here after it is added by the
+          administrator.
+        </p>
+      </section>
+    );
+  }
+
+  const latestPeriod = `${PERIOD_NAMES[latestBill.periodStartMonth]} ${latestBill.billingYear}`;
+  const chartData = bills.toReversed().map((bill) => ({
+    period: `${SHORT_PERIOD_NAMES[bill.periodStartMonth]} ${String(bill.billingYear).slice(-2)}`,
+    units: bill.totalUnits,
+  }));
+
+  return (
+    <>
+      <section className="mt-10 grid gap-6 border-y py-6 sm:grid-cols-3">
+        <div>
+          <p className="text-muted-foreground text-sm">Latest period</p>
+          <p className="mt-1 text-xl font-semibold">{latestPeriod}</p>
+        </div>
+        <div className="sm:border-l sm:pl-6">
+          <p className="text-muted-foreground text-sm">Bill total</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">
+            {formatPaiseAsRupees(latestBill.totalAmountPaise)}
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="bg-foreground text-background flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 transition-colors hover:bg-[#383838] md:w-39.5 dark:hover:bg-[#ccc]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="h-3.5 w-4 dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/8 px-5 transition-colors hover:border-transparent hover:bg-black/4 md:w-39.5 dark:border-white/[.145] dark:hover:bg-[#1a1a1a]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="sm:border-l sm:pl-6">
+          <p className="text-muted-foreground text-sm">Submeter usage</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">
+            {latestBill.totalUnits.toLocaleString("en-IN")} units
+          </p>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold">Usage over time</h2>
+        <p className="text-muted-foreground mt-2 text-sm leading-6">
+          Total submeter units used during each two-month billing period.
+        </p>
+        <UsageHistoryChart data={chartData} />
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold">Bill history</h2>
+        <p className="text-muted-foreground mt-2 text-sm leading-6">
+          Select a period to see how the total was divided across all three
+          floors.
+        </p>
+
+        <div className="mt-5 rounded-lg border">
+          <Table aria-label="Electricity bill history">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Billing period</TableHead>
+                <TableHead className="text-right">Usage</TableHead>
+                <TableHead className="text-right">Total</TableHead>
+                <TableHead className="text-right">
+                  <span className="sr-only">Open bill</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {bills.map((bill) => (
+                <TableRow key={bill.id}>
+                  <TableCell className="font-medium">
+                    {PERIOD_NAMES[bill.periodStartMonth]} {bill.billingYear}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {bill.totalUnits.toLocaleString("en-IN")} units
+                  </TableCell>
+                  <TableCell className="text-right font-medium tabular-nums">
+                    {formatPaiseAsRupees(bill.totalAmountPaise)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Link
+                      href={`/bills/${bill.id}`}
+                      className="text-primary font-medium underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+                    >
+                      View
+                      <span className="sr-only">
+                        {` ${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear} bill`}
+                      </span>
+                    </Link>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </section>
+    </>
   );
 }
