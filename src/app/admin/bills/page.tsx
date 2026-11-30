@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/table";
 import { getBillHistory } from "@/db/queries/get-bill-history";
 import { AdminSignOutButton } from "@/features/auth/admin-sign-out-button";
-import { DeleteBillDialog } from "@/features/bills/delete-bill-dialog";
+import { BillActions } from "@/features/bills/bill-actions";
 import { formatPaiseAsRupees } from "@/lib/billing/money";
 
 const PERIOD_NAMES: Record<number, string> = {
@@ -90,7 +90,7 @@ async function AdminBillList() {
                   <TableHead>Billing period</TableHead>
                   <TableHead className="text-right">Usage</TableHead>
                   <TableHead className="text-right">Total</TableHead>
-                  <TableHead className="text-right">
+                  <TableHead className="w-14 text-right md:w-auto">
                     <span className="sr-only">Actions</span>
                   </TableHead>
                 </TableRow>
@@ -107,46 +107,11 @@ async function AdminBillList() {
                     <TableCell className="text-right font-medium tabular-nums">
                       {formatPaiseAsRupees(bill.totalAmountPaise)}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex flex-wrap justify-end gap-2">
-                        <DeleteBillDialog
-                          billId={bill.id}
-                          periodLabel={`${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear}`}
-                        />
-                        <Link
-                          href={`/admin/bills/${bill.id}/share`}
-                          className={buttonVariants({
-                            variant: "outline",
-                            size: "sm",
-                          })}
-                        >
-                          Share
-                          <span className="sr-only">
-                            {` ${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear} bill`}
-                          </span>
-                        </Link>
-                        <Link
-                          href={`/admin/bills/${bill.id}/edit`}
-                          className={buttonVariants({ size: "sm" })}
-                        >
-                          Edit
-                          <span className="sr-only">
-                            {` ${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear} bill`}
-                          </span>
-                        </Link>
-                        <Link
-                          href={`/bills/${bill.id}`}
-                          className={buttonVariants({
-                            variant: "outline",
-                            size: "sm",
-                          })}
-                        >
-                          View
-                          <span className="sr-only">
-                            {` ${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear} bill`}
-                          </span>
-                        </Link>
-                      </div>
+                    <TableCell className="w-14 text-right md:w-auto">
+                      <BillActions
+                        billId={bill.id}
+                        periodLabel={`${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear}`}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}

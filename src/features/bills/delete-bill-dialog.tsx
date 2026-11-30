@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, type ComponentProps } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,9 +10,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import { deleteBill, type DeleteBillState } from "./delete-bill";
 
 const initialState: DeleteBillState = { message: "" };
@@ -20,9 +18,13 @@ const initialState: DeleteBillState = { message: "" };
 export function DeleteBillDialog({
   billId,
   periodLabel,
+  open,
+  onOpenChange,
 }: {
   billId: number;
   periodLabel: string;
+  open: boolean;
+  onOpenChange: ComponentProps<typeof AlertDialog>["onOpenChange"];
 }) {
   const [state, action, isPending] = useActionState(
     deleteBill.bind(null, billId),
@@ -30,11 +32,7 @@ export function DeleteBillDialog({
   );
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
-        Delete
-        <span className="sr-only"> {periodLabel} bill</span>
-      </AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <form action={action}>
           <AlertDialogHeader>
