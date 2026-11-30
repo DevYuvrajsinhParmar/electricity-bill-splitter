@@ -46,6 +46,7 @@ async function BillFormWithCurrentPeriod({
 }: {
   searchParams: BillPeriodSearchParams;
 }) {
+  await io();
   const session = await auth();
 
   if (!session?.user) {
@@ -53,7 +54,6 @@ async function BillFormWithCurrentPeriod({
   }
 
   const query = await searchParams;
-  await io();
 
   const parts = new Intl.DateTimeFormat("en-IN", {
     timeZone: "Asia/Kolkata",

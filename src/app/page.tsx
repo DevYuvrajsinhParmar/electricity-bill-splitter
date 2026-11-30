@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { io } from "next/cache";
-import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -11,6 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getBillHistory } from "@/db/queries/get-bill-history";
+import { AmountHistoryChart } from "@/features/dashboard/amount-history-chart";
 import { UsageHistoryChart } from "@/features/dashboard/usage-history-chart";
 import { formatPaiseAsRupees } from "@/lib/billing/money";
 
@@ -38,21 +38,13 @@ export default function HomePage() {
       id="main-content"
       className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14"
     >
-      <header className="flex flex-col items-start justify-between gap-5 sm:flex-row">
-        <div className="border-primary border-l-4 pl-5">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Family electricity
-          </h1>
-          <p className="text-muted-foreground mt-2 max-w-xl leading-7">
-            Two-month bill totals and the amount shared by each floor.
-          </p>
-        </div>
-        <Link
-          href="/admin/bills"
-          className={buttonVariants({ variant: "outline" })}
-        >
-          Admin
-        </Link>
+      <header className="border-primary border-l-4 pl-5">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          Family electricity
+        </h1>
+        <p className="text-muted-foreground mt-2 max-w-xl leading-7">
+          Two-month bill totals and the amount shared by each floor.
+        </p>
       </header>
 
       <Suspense
@@ -87,6 +79,7 @@ async function BillHistory() {
   const chartData = bills.toReversed().map((bill) => ({
     period: `${SHORT_PERIOD_NAMES[bill.periodStartMonth]} ${String(bill.billingYear).slice(-2)}`,
     units: bill.totalUnits,
+    amountPaise: bill.totalAmountPaise,
   }));
 
   return (
@@ -116,6 +109,14 @@ async function BillHistory() {
           Total submeter units used during each two-month billing period.
         </p>
         <UsageHistoryChart data={chartData} />
+      </section>
+
+      <section className="mt-10 border-t pt-10">
+        <h2 className="text-xl font-semibold">Spending over time</h2>
+        <p className="text-muted-foreground mt-2 text-sm leading-6">
+          Total amount paid during each two-month billing period.
+        </p>
+        <AmountHistoryChart data={chartData} />
       </section>
 
       <section className="mt-10">

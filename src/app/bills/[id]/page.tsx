@@ -1,8 +1,6 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
-import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -68,18 +66,13 @@ async function BillBreakdown({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <article>
-      <header className="flex flex-col items-start justify-between gap-5 sm:flex-row">
-        <div className="border-primary border-l-4 pl-5">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {period}
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Family electricity bill breakdown
-          </p>
-        </div>
-        <Link href="/" className={buttonVariants({ variant: "outline" })}>
-          Dashboard
-        </Link>
+      <header className="border-primary border-l-4 pl-5">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {period}
+        </h1>
+        <p className="text-muted-foreground mt-2">
+          Family electricity bill breakdown
+        </p>
       </header>
 
       <section className="bg-card mt-10 grid gap-6 rounded-xl border p-5 sm:grid-cols-2 sm:p-6">

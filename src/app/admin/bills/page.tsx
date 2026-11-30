@@ -42,13 +42,13 @@ export default function AdminBillsPage() {
 }
 
 async function AdminBillList() {
+  await io();
   const session = await auth();
 
   if (!session?.user) {
     redirect("/admin/sign-in");
   }
 
-  await io();
   const bills = await getBillHistory();
 
   return (
@@ -63,12 +63,6 @@ async function AdminBillList() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link
-            href="/"
-            className={buttonVariants({ variant: "outline", size: "lg" })}
-          >
-            Public dashboard
-          </Link>
           <AdminSignOutButton />
           <Link
             href="/admin/bills/new"
@@ -114,11 +108,23 @@ async function AdminBillList() {
                       {formatPaiseAsRupees(bill.totalAmountPaise)}
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
                         <DeleteBillDialog
                           billId={bill.id}
                           periodLabel={`${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear}`}
                         />
+                        <Link
+                          href={`/admin/bills/${bill.id}/share`}
+                          className={buttonVariants({
+                            variant: "outline",
+                            size: "sm",
+                          })}
+                        >
+                          Share
+                          <span className="sr-only">
+                            {` ${PERIOD_NAMES[bill.periodStartMonth]} ${bill.billingYear} bill`}
+                          </span>
+                        </Link>
                         <Link
                           href={`/admin/bills/${bill.id}/edit`}
                           className={buttonVariants({ size: "sm" })}

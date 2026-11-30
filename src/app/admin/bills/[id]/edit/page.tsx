@@ -25,6 +25,7 @@ export default function EditBillPage({
 }
 
 async function EditBillForm({ params }: { params: Promise<{ id: string }> }) {
+  await io();
   const session = await auth();
 
   if (!session?.user) {
@@ -38,7 +39,6 @@ async function EditBillForm({ params }: { params: Promise<{ id: string }> }) {
     notFound();
   }
 
-  await io();
   const bill = await getBillById(billId);
 
   if (!bill || bill.readings.length !== 3) {
